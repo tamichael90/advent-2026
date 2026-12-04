@@ -12,7 +12,7 @@ function multiplyByThreeMostOften(input: number[]) {
 }
 
 function multiplyByThreeLeastOften(input:number[]) {
-   const counts : Record<number, number> = {} 
+    const counts : Record<number, number> = {} 
     for (const n of input) {
         counts[n] = (counts[n] || 0) +1;
     }
@@ -22,8 +22,38 @@ function multiplyByThreeLeastOften(input:number[]) {
     return a*b*c;
 }
 
-let data = fs.readFileSync('input.txt', 'utf8');
-const numbers: number[] = data.trim().split(/\r?\n/).map(Number);
+function findWaypointDistance(input: string): number {
+  const pattern = 'roygbv';
+  const patternLength = pattern.length;
+  let totalDistance = 0;
+  let currentIndex = 0; // Robot starts on 'r' (index 0)
 
-console.log(multiplyByThreeMostOften(numbers));
-console.log(multiplyByThreeLeastOften(numbers));
+  Array.from(input).forEach((char) => {
+    const targetIndex = pattern.indexOf(char);
+
+    if (targetIndex === -1) {
+      throw new Error(`Invalid waypoint character: ${char}`);
+    }
+
+    let stepDistance = targetIndex - currentIndex;
+
+    if (stepDistance <= 0) {
+      stepDistance += patternLength;
+    }
+
+    totalDistance += stepDistance;
+    currentIndex = targetIndex;
+  });
+
+  return totalDistance;
+}
+
+//day 1
+let day_one_input = fs.readFileSync('day_1.txt', 'utf8');
+const numbers: number[] = day_one_input.trim().split(/\r?\n/).map(Number);
+console.log(`day 1a: ${multiplyByThreeMostOften(numbers)}`); //day 1
+console.log(`day 1b: ${multiplyByThreeLeastOften(numbers)}`); //day 2
+
+//day 2
+let day_two_input = fs.readFileSync('day_2.txt', 'utf8');
+console.log(`day 2a: ${findWaypointDistance(day_two_input)}`);
