@@ -44,8 +44,48 @@ function findWaypointDistance(input: string): number {
   return totalDistance;
 }
 
-function findFurthestDistance(input: string):number {
-    return 0;
+function getDistance(input: string): number {
+  const pattern = 'roygbv';
+  let total = 0;
+  let currentSpot = 0;
+
+  for (const letter of input) {
+    const nextSpot = pattern.indexOf(letter);
+    let steps = nextSpot - currentSpot;
+
+    if (steps <= 0) {
+      steps += pattern.length;
+    }
+
+    total += steps;
+    currentSpot = nextSpot;
+  }
+
+  return total;
+}
+
+function getMaxDistance(input: string): number {
+  // 'r' goes first so the robot immediately loops around for 6 steps,
+  // followed by the rest of the colors in reverse order
+  const pattern = 'roygbv';
+  const bestOrder = getBestOrder(pattern);
+  let rearranged = '';
+
+  for (const color of bestOrder) {
+    for (const letter of input) {
+      if (letter === color) {
+        rearranged += letter;
+      }
+    }
+  }
+
+  return getDistance(rearranged);
+}
+
+function getBestOrder(pattern: string): string {
+  const firstColor = pattern[0];
+  const remainingReversed = pattern.slice(1).split('').reverse().join('');
+  return firstColor + remainingReversed;
 }
 
 //day 1
@@ -57,6 +97,6 @@ console.log(`day 1b: ${multiplyByThreeLeastOften(numbers)}`); //day 2
 //day 2
 let day_two_input = fs.readFileSync('day_2.txt', 'utf8');
 console.log(`day 2a: ${findWaypointDistance(day_two_input)}`);
-console.log(`day 2b: ${findFurthestDistance(day_two_input)}`);
+console.log(`day 2b: ${getMaxDistance(day_two_input)}`);
 
 //day 3
