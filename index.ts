@@ -1,5 +1,8 @@
  import * as fs from 'fs';
 
+/**
+ * Day 1
+ */
 function multiplyByThreeMostOften(input: number[]) {
     const counts : Record<number, number> = {} 
     for (const n of input) {
@@ -21,6 +24,10 @@ function multiplyByThreeLeastOften(input:number[]) {
                                 .sort((x,y) => (counts[x] ?? 0) - (counts[y] ?? 0));
     return a*b*c;
 }
+
+/**
+ * day 2
+ */
 
 function findWaypointDistance(input: string): number {
   const pattern = 'roygbv';
