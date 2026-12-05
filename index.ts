@@ -95,6 +95,38 @@ function getBestOrder(pattern: string): string {
   return firstColor + remainingReversed;
 }
 
+/**
+ * Find squares
+ */
+function findAllSquares(pattern: string): number {
+  const lines: string[] = pattern.split("\n"); // split into each line into its own string
+  const rows = lines.length;
+  let squareCount = 0;
+
+  for (let r = 0; r < rows; r++) {
+    const topRow = lines[r];
+    if (!topRow) continue; 
+
+    for (let c1 = 0; c1 < topRow.length; c1++) {
+      if (topRow[c1] !== "#") continue;
+
+      for (let c2 = c1 + 1; c2 < topRow.length; c2++) {
+        if (topRow[c2] !== "#") continue;
+
+        const sideLength = c2 - c1;
+        const bottomRow = lines[r + sideLength]; // Grab the bottom row 
+
+        // Check that bottomRow exists, then check its characters
+        if (bottomRow && bottomRow[c1] === "#" && bottomRow[c2] === "#") {
+          squareCount++;
+        }
+      }
+    }
+  }
+
+  return squareCount;
+}
+
 //day 1
 let day_one_input = fs.readFileSync('day_1.txt', 'utf8');
 const numbers: number[] = day_one_input.trim().split(/\r?\n/).map(Number);
@@ -107,3 +139,5 @@ console.log(`day 2a: ${findWaypointDistance(day_two_input)}`);
 console.log(`day 2b: ${getMaxDistance(day_two_input)}`);
 
 //day 3
+let day_three_input = fs.readFileSync('day_3.txt', 'utf-8');
+console.log(`day 3a: ${findAllSquares(day_three_input)}`);
