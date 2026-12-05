@@ -127,11 +127,83 @@ function findAllSquares(pattern: string): number {
   return squareCount;
 }
 
+/**
+ * 
+        standard grid pattern
+        #..#  <- topLeft = (0, 0), topRight = (0, 3)
+        ....
+        ....
+        #..#  <- bottomLeft = (3,0), bottomRight = (3, 3)
+
+        90 degree rotation
+        .#...  <- topLeft = (0, 1)
+        ....#  <- topRight = (1, 4)
+        .....
+        #....  <- bottomLeft = (3,0)
+        ...#.  <- bottomRight = (4,3)
+ */
+
+function findAllSquaresTwo(pattern: string): number {
+  type Point = { row: number; col: number };
+  const lines = pattern.split("\n");
+  const points: Point[] = [];
+
+  // 1. Find every '#' and store its { row, col }
+  for (let row = 0; row < lines.length; row++) {
+    const currentLine = lines[row] ?? "";
+    for (let col = 0; col < currentLine.length; col++) {
+      if (currentLine[col] === "#") {
+        points.push({ row, col });
+      }
+    }
+  }
+
+  let squareCount = 0;
+
+  // 2. Pick a starting corner 
+  for (let i = 0; i < points.length; i++) {
+    const topLeft = points[i]!;
+
+    // 3. Pick a second corner to form the top edge
+    for (let j = i + 1; j < points.length; j++) {
+      const topRight = points[j]!;
+
+      // How many steps down and right it takes to get from topLeft to topRight
+      const rowStep = topRight.row - topLeft.row;
+      const colStep = topRight.col - topLeft.col;
+
+      // Only trace edges moving strictly to the right (or down-and-right)
+      if (colStep <= 0) continue;
+
+      // Turn 90 degrees clockwise (go down by colStep, left by rowStep)
+      const bottomLeft: Point = {
+        row: topLeft.row + colStep,
+        col: topLeft.col - rowStep,
+      };
+
+      const bottomRight: Point = {
+        row: topRight.row + colStep,
+        col: topRight.col - rowStep,
+      };
+
+      // Check if both bottom corners have a '#' on the grid
+      const hasBottomLeft = lines[bottomLeft.row]?.[bottomLeft.col] === "#";
+      const hasBottomRight = lines[bottomRight.row]?.[bottomRight.col] === "#";
+
+      if (hasBottomLeft && hasBottomRight) {
+        squareCount++;
+      }
+    }
+  }
+
+  return squareCount;
+}
+
 //day 1
 let day_one_input = fs.readFileSync('day_1.txt', 'utf8');
 const numbers: number[] = day_one_input.trim().split(/\r?\n/).map(Number);
-console.log(`day 1a: ${multiplyByThreeMostOften(numbers)}`); //day 1
-console.log(`day 1b: ${multiplyByThreeLeastOften(numbers)}`); //day 2
+console.log(`day 1a: ${multiplyByThreeMostOften(numbers)}`); 
+console.log(`day 1b: ${multiplyByThreeLeastOften(numbers)}`); 
 
 //day 2
 let day_two_input = fs.readFileSync('day_2.txt', 'utf8');
@@ -141,3 +213,4 @@ console.log(`day 2b: ${getMaxDistance(day_two_input)}`);
 //day 3
 let day_three_input = fs.readFileSync('day_3.txt', 'utf-8');
 console.log(`day 3a: ${findAllSquares(day_three_input)}`);
+console.log(`day 3b: ${findAllSquaresTwo(day_three_input)}`);
