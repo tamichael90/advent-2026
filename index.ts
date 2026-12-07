@@ -199,6 +199,56 @@ function findAllSquaresTwo(pattern: string): number {
   return squareCount;
 }
 
+/**
+ * Day 4
+ */
+function getMinInstructions(barcode: string): number {
+  // Try every possible repeating block length from 1 up to the full barcode length
+  for (let period = 1; period <= barcode.length; period++) {
+    // Store the required color for each slot in our repeating pattern (0 to period - 1)
+    const patternSlots: string[] = new Array(period).fill('?');
+    let hasConflict = false;
+
+    for (let i = 0; i < barcode.length; i++) {
+      const char = barcode[i];
+
+      // '?' can match anything, so it never causes a conflict
+      if (char === '?') {
+        continue;
+      }
+
+      const slot = i % period;
+
+      if (patternSlots[slot] === '?') {
+        // First time seeing a real color in this slot—lock it in
+        patternSlots[slot] = char!;
+      } else if (patternSlots[slot] !== char) {
+        // A different color is already locked into this slot—this period fails
+        hasConflict = true;
+        break;
+      }
+    }
+
+    // The very first period length with zero conflicts is guaranteed to be the smallest
+    if (!hasConflict) {
+      return period;
+    }
+  }
+
+  return barcode.length;
+}
+
+function solveBarcodePuzzle(pattern: string): number {
+  const lines = pattern.split("\n");
+  let totalInstructions = 0;
+
+  for (const line of lines) {
+    totalInstructions += getMinInstructions(line.trim());
+  }
+
+  return totalInstructions;
+}
+
 //day 1
 let day_one_input = fs.readFileSync('day_1.txt', 'utf8');
 const numbers: number[] = day_one_input.trim().split(/\r?\n/).map(Number);
@@ -211,6 +261,10 @@ console.log(`day 2a: ${findWaypointDistance(day_two_input)}`);
 console.log(`day 2b: ${getMaxDistance(day_two_input)}`);
 
 //day 3
-let day_three_input = fs.readFileSync('day_3.txt', 'utf-8');
+let day_three_input = fs.readFileSync('day_3.txt', 'utf8');
 console.log(`day 3a: ${findAllSquares(day_three_input)}`);
 console.log(`day 3b: ${findAllSquaresTwo(day_three_input)}`);
+
+//day 4
+let day_four_input = fs.readFileSync('day_4.txt', 'utf8');
+console.log(`day 4a: ${solveBarcodePuzzle(day_four_input)}`)
