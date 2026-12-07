@@ -238,7 +238,7 @@ function getMinInstructions(barcode: string): number {
   return barcode.length;
 }
 
-function solveBarcodePuzzle(pattern: string): number {
+function solveBarcodePuzzleOne(pattern: string): number {
   const lines = pattern.split("\n");
   let totalInstructions = 0;
 
@@ -247,6 +247,13 @@ function solveBarcodePuzzle(pattern: string): number {
   }
 
   return totalInstructions;
+}
+
+function solveBarcodePuzzleTwo(pattern:string):number {
+    const singleBarcode = pattern.split("\n").map((line) => line.trim()).join("");
+    let totalInstructions = 0;
+
+    return solveBarcodePuzzleOne(singleBarcode);
 }
 
 //day 1
@@ -267,4 +274,5 @@ console.log(`day 3b: ${findAllSquaresTwo(day_three_input)}`);
 
 //day 4
 let day_four_input = fs.readFileSync('day_4.txt', 'utf8');
-console.log(`day 4a: ${solveBarcodePuzzle(day_four_input)}`)
+console.log(`day 4a: ${solveBarcodePuzzleOne(day_four_input)}`);
+console.log(`day 4b: ${solveBarcodePuzzleTwo(day_four_input)}`);
