@@ -256,6 +256,93 @@ function solveBarcodePuzzleTwo(pattern:string):number {
     return solveBarcodePuzzleOne(singleBarcode);
 }
 
+/**
+ * Day 5
+ */
+// 1. Define explicit action types 
+type ButtonAction =
+  | { type: "append"; value: string }
+  | { type: "multiply"; value: number }
+  | { type: "divide"; value: number }
+  | { type: "replace"; target: string; replacement: string }
+  | { type: "octal" }
+  | { type: "backspace" };
+
+// 2. Parse raw tokens like "[*9]" into clean button action objects
+function parseButtons(input: string): ButtonAction[] {
+  return input
+    .split(" ")
+    .map((t) => t.trim())
+    .filter((t) => t.length > 0)
+    .map((token): ButtonAction => {
+      const label = token.slice(1, -1); // Strip '[' and ']'
+
+      if (label === "oct") return { type: "octal" };
+      if (label === "bksp") return { type: "backspace" };
+      if (label.startsWith("*")) return { type: "multiply", value: Number(label.slice(1)) };
+      if (label.startsWith("/")) return { type: "divide", value: Number(label.slice(1)) };
+
+      if (label.includes("->")) {
+        const [target = "", replacement = ""] = label.split("->");
+        return { type: "replace", target, replacement };
+      }
+
+      return { type: "append", value: label };
+    });
+}
+
+// 3. switch statement for each button action
+function applyButton(current: number, action: ButtonAction): number {
+  switch (action.type) {
+    case "append":
+      return current === 0 ? Number(action.value) : Number(`${current}${action.value}`);
+
+    case "multiply":
+      return current * action.value;
+
+    case "divide":
+      return Math.floor(current / action.value);
+
+    case "replace":
+      return Number(current.toString().replaceAll(action.target, action.replacement));
+
+    case "octal":
+      return Number(current.toString(8));
+
+    case "backspace":
+      return Math.floor(current / 10);
+  }
+}
+
+// 4. Run the 3-press simulation
+function solveMicrowave(input: string): number {
+  const actions = parseButtons(input);
+  const visited = new Set<number>([0]);
+  let currentStates: number[] = [0];
+
+  for (let press = 0; press < 3; press++) {
+    const nextStates: number[] = [];
+
+    for (const num of currentStates) {
+      for (const action of actions) {
+        const nextNum = applyButton(num, action);
+        if (!visited.has(nextNum)) {
+          visited.add(nextNum);
+          nextStates.push(nextNum);
+        }
+      }
+    }
+
+    currentStates = nextStates;
+  }
+
+  let total = 0;
+  for (const num of visited) {
+    total += num;
+  }
+  return total;
+}
+
 //day 1
 let day_one_input = fs.readFileSync('day_1.txt', 'utf8');
 const numbers: number[] = day_one_input.trim().split(/\r?\n/).map(Number);
@@ -276,3 +363,7 @@ console.log(`day 3b: ${findAllSquaresTwo(day_three_input)}`);
 let day_four_input = fs.readFileSync('day_4.txt', 'utf8');
 console.log(`day 4a: ${solveBarcodePuzzleOne(day_four_input)}`);
 console.log(`day 4b: ${solveBarcodePuzzleTwo(day_four_input)}`);
+
+//day 5
+let day_five_input = fs.readFileSync('day_5.txt', 'utf8');
+console.log(`day 5a: ${solveMicrowave(day_five_input)}`);
